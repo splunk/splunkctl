@@ -111,6 +111,7 @@ func New(cfg *config.Config) *Client {
 // version, commandName, and requestID identify splunkctl requests in Splunk's access logs.
 func NewWithWriteCheck(cfg *config.Config, check WriteCheck, timeoutSec int, version, commandName, requestID string) *Client {
 	transport := &http.Transport{
+		Proxy:           http.ProxyFromEnvironment,
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: cfg.Insecure},
 	}
 	if timeoutSec <= 0 {
