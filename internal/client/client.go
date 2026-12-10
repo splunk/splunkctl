@@ -98,6 +98,15 @@ func (c *Client) RawDoAbs(ctx context.Context, method, path string, body url.Val
 	return data, resp.StatusCode, err
 }
 
+// Option adjusts the HTTP transport that NewWithWriteCheck builds.
+type Option func(*http.Transport)
+
+// WithoutProxy sends requests directly to Splunk, ignoring HTTP_PROXY,
+// HTTPS_PROXY, and NO_PROXY. By default the client honors those variables.
+func WithoutProxy() Option {
+	return func(t *http.Transport) { t.Proxy = nil }
+}
+
 // New creates a client without a write check, using the default HTTP timeout.
 // The splunkctl root command uses NewWithWriteCheck instead so CLI writes
 // honor --yes and --read-only, and so a --timeout flag can be applied.
@@ -109,10 +118,14 @@ func New(cfg *config.Config) *Client {
 // eventually call c.do, which runs this check before sending a write request.
 // timeoutSec sets the HTTP request timeout; a value <= 0 uses DefaultTimeoutSec.
 // version, commandName, and requestID identify splunkctl requests in Splunk's access logs.
-func NewWithWriteCheck(cfg *config.Config, check WriteCheck, timeoutSec int, version, commandName, requestID string) *Client {
+// Options such as WithoutProxy adjust the HTTP transport.
+func NewWithWriteCheck(cfg *config.Config, check WriteCheck, timeoutSec int, version, commandName, requestID string, opts ...Option) *Client {
 	transport := &http.Transport{
 		Proxy:           http.ProxyFromEnvironment,
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: cfg.Insecure},
+	}
+	for _, opt := range opts {
+		opt(transport)
 	}
 	if timeoutSec <= 0 {
 		timeoutSec = DefaultTimeoutSec

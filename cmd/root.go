@@ -21,6 +21,7 @@ var (
 	flagOutput   string
 	flagInsecure bool
 	flagTimeout  int
+	flagNoProxy  bool
 )
 
 var rootCmd = &cobra.Command{
@@ -95,7 +96,12 @@ Connection (flag → env var → ~/.splunkctl/config.yaml):
 			return fmt.Errorf("generating request ID: %w", err)
 		}
 		requestID := id.String()
-		c := client.NewWithWriteCheck(cfg, writeCheck, timeoutSec, Version, commandName, requestID)
+		// --noproxy has no env var or config file, like --insecure and --timeout.
+		var clientOpts []client.Option
+		if flagNoProxy {
+			clientOpts = append(clientOpts, client.WithoutProxy())
+		}
+		c := client.NewWithWriteCheck(cfg, writeCheck, timeoutSec, Version, commandName, requestID, clientOpts...)
 		cmd.SetContext(cmdctx.WithClient(cmd.Context(), c))
 		return nil
 	},
@@ -155,6 +161,7 @@ func init() {
 	rootCmd.PersistentFlags().StringVar(&flagToken, "token", "", "Splunk API bearer token (env: SPLUNKCTL_TOKEN)")
 	rootCmd.PersistentFlags().StringVarP(&flagOutput, "output", "o", "", "Output format: json|table|text (default: table on TTY, json otherwise)")
 	rootCmd.PersistentFlags().BoolVar(&flagInsecure, "insecure", false, "Skip TLS certificate verification")
+	rootCmd.PersistentFlags().BoolVar(&flagNoProxy, "noproxy", false, "Ignore HTTP_PROXY/HTTPS_PROXY/NO_PROXY and connect directly")
 	rootCmd.PersistentFlags().IntVar(&flagTimeout, "timeout", 0, "HTTP request timeout in seconds (default 30)")
 	rootCmd.PersistentFlags().StringArray("param", nil, "Extra Splunk API parameter as key=value (repeatable, e.g. --param frozenTimePeriodInSecs=2592000)")
 	rootCmd.PersistentFlags().Bool("describe", false, "Show available --param keys for this command (required and optional) then exit")

@@ -25,7 +25,9 @@ The separate write-safety check uses terminal detection when it asks a human to 
 
 The client transport sets `Proxy: http.ProxyFromEnvironment`. A bare `http.Transport` has no proxy, so without this line `HTTPS_PROXY`/`HTTP_PROXY` were silently ignored.
 
-Alternatives considered: a `--proxy` flag, `SPLUNKCTL_PROXY`, or a config-file key. Rejected for now: the standard variables are already set on machines that need a proxy, and they come with a standard bypass (`NO_PROXY`, or clearing the variable for one command) that users already know. A parallel splunkctl-specific setting would have to define precedence against them. If a per-invocation bypass is later needed, a CLI-only boolean such as `--no-proxy` would match the existing transport flags (`--insecure`, `--timeout`), which have no env or config equivalent; it would be an additive change.
+Alternatives considered: a `--proxy` flag, `SPLUNKCTL_PROXY`, or a config-file key. Rejected: the standard variables are already set on machines that need a proxy, and a parallel splunkctl-specific setting would have to define precedence against them.
+
+The one addition is `--noproxy`, a CLI-only boolean that forces a direct connection (`client.WithoutProxy()` sets `Transport.Proxy = nil`). It lets a user override whatever the environment says for one invocation, and it matches the existing transport flags (`--insecure`, `--timeout`), which have no env or config equivalent. It is passed to the client as a constructor option so existing `NewWithWriteCheck` callers are unchanged.
 
 Go reads the proxy environment once per process and always bypasses the proxy for `localhost`/`127.0.0.1`.
 

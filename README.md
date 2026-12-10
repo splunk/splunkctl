@@ -81,10 +81,10 @@ export NO_PROXY=internal-splunk.example.com,.corp.example.com   # hosts that ski
 splunkctl index list
 ```
 
-To bypass the proxy for a single invocation, either list the Splunk host in `NO_PROXY` or clear the variable for that command (for example `HTTPS_PROXY= splunkctl index list`). Notes:
+To bypass the proxy for a single invocation, pass `--noproxy` (for example `splunkctl --noproxy index list`). This ignores `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` entirely. Listing the Splunk host in `NO_PROXY` is the persistent alternative. Notes:
 
 - Requests to `localhost` and `127.0.0.1` never use a proxy, regardless of `NO_PROXY`.
-- The environment is read once at startup. There is no `--proxy` flag or config-file setting.
+- The environment is read once at startup. `--noproxy` is CLI-only, like `--insecure` and `--timeout`; there is no `--proxy` flag and no config-file setting.
 - If your proxy inspects TLS, the Splunk connection is re-signed with the proxy's CA. Install that CA in your system trust store (or set `SSL_CERT_FILE` on Linux) rather than reaching for `--insecure`.
 
 **Step 3 — Verify**
