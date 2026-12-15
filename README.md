@@ -73,6 +73,20 @@ Priority: flag > env var > config file.
 
 **HTTP timeout:** Every request has a 30-second default timeout. Override it per-invocation with `--timeout <seconds>` (e.g. `splunkctl --timeout 60 index list`) for operations that may need longer. This is CLI-only — there's no env var or config file setting for it, and the value must be a positive integer.
 
+**Proxies:** splunkctl honors the standard proxy environment variables (`HTTPS_PROXY`, `HTTP_PROXY`, and `NO_PROXY`, in upper or lower case), the same as `curl` and `git`. Credentials may be embedded in the proxy URL (`http://user:pass@proxy:3128`).
+
+```bash
+export HTTPS_PROXY=http://proxy.example.com:3128
+export NO_PROXY=internal-splunk.example.com,.corp.example.com   # hosts that skip the proxy
+splunkctl index list
+```
+
+To bypass the proxy for a single invocation, pass `--noproxy` (for example `splunkctl --noproxy index list`). This ignores `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` entirely. Listing the Splunk host in `NO_PROXY` is the persistent alternative. Notes:
+
+- Requests to `localhost` and `127.0.0.1` never use a proxy, regardless of `NO_PROXY`.
+- The environment is read once at startup. `--noproxy` is CLI-only, like `--insecure` and `--timeout`; there is no `--proxy` flag and no config-file setting.
+- If your proxy inspects TLS, the Splunk connection is re-signed with the proxy's CA. Install that CA in your system trust store (or set `SSL_CERT_FILE` on Linux) rather than reaching for `--insecure`.
+
 **Step 3 — Verify**
 
 ```bash

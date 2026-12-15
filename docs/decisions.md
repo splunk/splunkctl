@@ -21,6 +21,18 @@ The separate write-safety check uses terminal detection when it asks a human to 
 
 ---
 
+## Proxy support via standard environment variables only
+
+The client transport sets `Proxy: http.ProxyFromEnvironment`. A bare `http.Transport` has no proxy, so without this line `HTTPS_PROXY`/`HTTP_PROXY` were silently ignored.
+
+Alternatives considered: a `--proxy` flag, `SPLUNKCTL_PROXY`, or a config-file key. Rejected: the standard variables are already set on machines that need a proxy, and a parallel splunkctl-specific setting would have to define precedence against them.
+
+The one addition is `--noproxy`, a CLI-only boolean that forces a direct connection (`client.WithoutProxy()` sets `Transport.Proxy = nil`). It lets a user override whatever the environment says for one invocation, and it matches the existing transport flags (`--insecure`, `--timeout`), which have no env or config equivalent. It is passed to the client as a constructor option so existing `NewWithWriteCheck` callers are unchanged.
+
+Go reads the proxy environment once per process and always bypasses the proxy for `localhost`/`127.0.0.1`.
+
+---
+
 ## Codegen from XML, not from REST API discovery
 
 The Splunk REST API doesn't have a machine-readable introspection endpoint that maps cleanly to CLI commands. `splunkrc_cmds.xml` is the canonical definition of what the `splunk` CLI supports via REST — it contains URIs, argument names, help text, and verb→method mappings. Generating from it means our CLI surface stays aligned with the official Splunk CLI surface.

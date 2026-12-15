@@ -238,6 +238,7 @@ splunkctl health list --output json
 | `--token` | `SPLUNKCTL_TOKEN` | required | Bearer token from Splunk UI or API |
 | `--output` | — | auto | `json`, `table`, or `text` |
 | `--insecure` | — | false | Skip TLS verification (local dev only) |
+| `--noproxy` | — | false | Ignore `HTTP_PROXY`/`HTTPS_PROXY`/`NO_PROXY` and connect directly |
 | `--param key=val` | — | — | Pass extra REST API parameters (repeatable) |
 | `--describe` | — | false | Show available parameters for a resource (no mutation) |
 | `--yes` | - | false | Skip write confirmation for this invocation |
